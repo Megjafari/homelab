@@ -19,6 +19,14 @@ export const FLIPS = [
 
 export const PROJECTS = [
   {
+    title: "Anvil",
+    category: "Platform",
+    description:
+      "Runs AI coding agents in isolated containers on a homelab server, driven from a browser or phone. Review, commit and open pull requests from anywhere.",
+    tags: ["ASP.NET Core", "React", "Kubernetes"],
+    source: "https://github.com/Megjafari/anvil",
+  },
+  {
     title: "Selah",
     category: "PWA",
     description: "A personal Bible study app with highlights, notes and reading history. Clean Architecture with tests.",
@@ -27,11 +35,12 @@ export const PROJECTS = [
     demo: "https://selah.meghdadjafari.dev",
   },
   {
-    title: "ProxDash",
-    category: "Dashboard",
-    description: "Real-time monitoring and control of a Proxmox homelab, with a browser-based SSH terminal.",
-    tags: ["SignalR", "React", "JWT"],
-    source: "https://github.com/Megjafari/proxdash",
+    title: "Napp",
+    category: "AI",
+    description:
+      "Finds developer jobs in Sweden and scores them against your profile with a local LLM on a home GPU. The best matches go to Telegram.",
+    tags: ["ASP.NET Core", "React", "Ollama"],
+    source: "https://github.com/Megjafari/napp",
   },
   {
     title: "Platform Pipelines",
@@ -40,20 +49,6 @@ export const PROJECTS = [
       "A library of reusable GitHub Actions workflows with policy checks. Projects pin a version, so a fix lands everywhere with one bump.",
     tags: ["GitHub Actions", "Open Policy Agent", "CI/CD"],
     source: "https://github.com/Megjafari/platform-pipelines",
-  },
-  {
-    title: "dev-digest",
-    category: "Automation",
-    description: "Collects developer news and job ads, summarizes them with Claude and posts a daily digest to Discord.",
-    tags: [".NET", "GitHub Actions", "Claude API"],
-    source: "https://github.com/Megjafari/dev-digest",
-  },
-  {
-    title: "Debugged API",
-    category: "REST API",
-    description: "A bug knowledge base that surfaces similar past solutions. Clean Architecture and CQRS.",
-    tags: [".NET", "CQRS", "PostgreSQL"],
-    source: "https://github.com/Megjafari/debugged-api",
   },
 ];
 
