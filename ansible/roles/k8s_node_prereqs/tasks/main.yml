@@ -19,12 +19,20 @@
     mode: '0755'
   tags: [k8s, cni]
 
+- name: Check for CNI binaries in /opt/cni/bin
+  ansible.builtin.stat:
+    path: /opt/cni/bin
+  register: k8s_node_prereqs_cni_bin
+  tags: [k8s, cni]
+
+# Skipped, not failed, before the CNI plugins are installed. A real copy error
+# now fails the run instead of being hidden.
 - name: Copy CNI binaries to /usr/lib/cni
   ansible.builtin.copy:
     src: /opt/cni/bin/
     dest: /usr/lib/cni/
     remote_src: true
     mode: preserve
-  failed_when: false
+  when: k8s_node_prereqs_cni_bin.stat.isdir | default(false)
   notify: Restart containerd
   tags: [k8s, cni]
