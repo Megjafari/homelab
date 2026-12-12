@@ -11,6 +11,9 @@
   "kubernetes": {
     "managerFilePatterns": ["/^apps/.+\\.yaml$/"]
   },
+  "argocd": {
+    "managerFilePatterns": ["/^argocd/.+\\.yaml$/"]
+  },
   "packageRules": [
     {
       "matchDatasources": ["docker"],
