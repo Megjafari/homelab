@@ -14,6 +14,6 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-flannel
-  # No automated sync: this adopts an existing install. Review the diff in
-  # ArgoCD before syncing. The pod network is 10.244.0.0/16 (vxlan), which is
-  # the default in the upstream manifest.
+# No automated sync: this adopts an existing install. Review the diff in
+# ArgoCD before syncing. The pod network is 10.244.0.0/16 (vxlan), which is
+# the default in the upstream manifest.

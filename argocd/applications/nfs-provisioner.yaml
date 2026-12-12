@@ -21,5 +21,5 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: default
-  # No automated sync on purpose: this adopts a release that was installed
-  # with `helm install`. Review the diff in ArgoCD, then sync by hand.
+# No automated sync on purpose: this adopts a release that was installed
+# with `helm install`. Review the diff in ArgoCD, then sync by hand.

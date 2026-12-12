@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   yaml-lint:
     runs-on: ubuntu-latest
@@ -16,7 +19,7 @@ jobs:
       - name: Lint YAML
         uses: ibiqlik/action-yamllint@v3
         with:
-          file_or_dir: apps/
+          file_or_dir: apps/ argocd/
           config_data: |
             extends: default
             rules:
