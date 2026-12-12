@@ -21,7 +21,7 @@ spec:
             value: "1"
       containers:
       - name: gluetun
-        image: qmcgaw/gluetun:latest@sha256:80faf355d0449c1074db78fdde44601cacf177f00e00f200cc315d0a9fcebd83
+        image: qmcgaw/gluetun:latest@sha256:628a6ac068fc7b92a3c847263a22eaec5bbac5dd28fa16b1d07bfeb707842118
         resources:
           requests:
             cpu: 50m
