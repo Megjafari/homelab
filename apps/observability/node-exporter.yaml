@@ -14,6 +14,10 @@ spec:
     spec:
       hostNetwork: true
       hostPID: true
+      # Run on every node, also one with the control-plane taint, so nuke is
+      # monitored too.
+      tolerations:
+      - operator: Exists
       containers:
       - name: node-exporter
         image: prom/node-exporter:latest@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
