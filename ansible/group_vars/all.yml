@@ -6,6 +6,3 @@ common_packages:
   - curl
   - git
   - python3-pip
-
-# NVIDIA driver version pin (leave empty to always install latest)
-nvidia_driver_version: ""
