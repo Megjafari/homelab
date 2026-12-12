@@ -1,6 +1,6 @@
 # Build context is the repository root, because the posts live in ../content:
 #   docker build -f blog/Dockerfile .
-FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS build
+FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS build
 WORKDIR /app
 COPY blog/package*.json blog/
 RUN cd blog && npm ci
