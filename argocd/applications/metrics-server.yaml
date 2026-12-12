@@ -22,5 +22,5 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system
-  # No automated sync: this adopts an existing install. Review the diff in
-  # ArgoCD before syncing.
+# No automated sync: this adopts an existing install. Review the diff in
+# ArgoCD before syncing.
