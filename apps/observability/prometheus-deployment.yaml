@@ -51,6 +51,9 @@ spec:
         args:
           - '--config.file=/etc/prometheus/prometheus.yml'
           - '--storage.tsdb.path=/prometheus'
+          # Drop old data before the 10Gi PVC fills up.
+          - '--storage.tsdb.retention.time=30d'
+          - '--storage.tsdb.retention.size=8GB'
         ports:
         - containerPort: 9090
         volumeMounts:

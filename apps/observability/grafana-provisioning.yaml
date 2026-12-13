@@ -1,0 +1,37 @@
+# Grafana reads these at startup. Reloader restarts Grafana when they change.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: observability
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus.observability.svc:9090
+        isDefault: true
+        editable: false
+        jsonData:
+          timeInterval: 15s
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-providers
+  namespace: observability
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      # Dashboards from the grafana-dashboards ConfigMap. Edit them in Git:
+      # changes saved in the UI are refused.
+      - name: homelab
+        folder: Homelab
+        type: file
+        allowUiUpdates: false
+        options:
+          path: /etc/grafana/dashboards

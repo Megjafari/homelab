@@ -12,6 +12,10 @@ rules:
   - apiGroups: [""]
     resources: ["nodes", "services", "endpoints", "pods"]
     verbs: ["get", "list", "watch"]
+  # Lets the cadvisor job read /metrics/cadvisor on the kubelets.
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
