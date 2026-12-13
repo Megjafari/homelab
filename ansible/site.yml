@@ -22,6 +22,12 @@
   roles:
     - realtek_firmware
 
+- name: Nightly backup to Backblaze B2
+  hosts: backup_hosts
+  become: true
+  roles:
+    - backup
+
 - name: Crash and network diagnostics
   hosts: all
   become: true

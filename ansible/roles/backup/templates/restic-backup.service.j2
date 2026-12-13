@@ -1,0 +1,11 @@
+# Managed by Ansible (roles/backup).
+[Unit]
+Description=Nightly restic backup to Backblaze B2
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/restic-backup
+Nice=10
+IOSchedulingClass=idle

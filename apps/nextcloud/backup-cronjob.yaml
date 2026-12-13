@@ -1,0 +1,72 @@
+# Nightly logical dump of the Nextcloud database. The raw data directory
+# cannot be copied safely while Postgres runs, so the restic backup on tank
+# saves this dump instead. See docs/backup.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-dumps
+  namespace: nextcloud
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nextcloud-postgres-dump
+  namespace: nextcloud
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Europe/Stockholm
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: dump
+            # Same image as the server, so pg_dump matches its version.
+            image: postgres:16@sha256:f1c3376c26f2609ab9f29f71f824103fe2fcd8ee0346485cb6122a4f93df6f94
+            command: ["/bin/sh", "-c"]
+            args:
+            - |
+              set -eu
+              pg_dump -h nextcloud-postgres.nextcloud.svc -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /dumps/nextcloud.dump.tmp
+              mv /dumps/nextcloud.dump.tmp /dumps/nextcloud.dump
+              ls -l /dumps
+            env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: nextcloud-credentials
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: nextcloud-credentials
+                  key: POSTGRES_DB
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nextcloud-credentials
+                  key: POSTGRES_PASSWORD
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+            volumeMounts:
+            - name: dumps
+              mountPath: /dumps
+          volumes:
+          - name: dumps
+            persistentVolumeClaim:
+              claimName: backup-dumps

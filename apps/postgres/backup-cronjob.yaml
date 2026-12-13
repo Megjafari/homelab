@@ -1,0 +1,67 @@
+# Nightly logical dump of the shared Postgres (Immich). The raw data directory
+# cannot be copied safely while Postgres runs, so the restic backup on tank
+# saves this dump instead. See docs/backup.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-dumps
+  namespace: postgres
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-dump
+  namespace: postgres
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Europe/Stockholm
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: dump
+            # Same image as the server, so pg_dumpall matches its version.
+            image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvector0.8.0@sha256:da52bbead5d818adaa8077c8dcdaad0aaf93038c31ad8348b51f9f0ec1310a4d
+            command: ["/bin/sh", "-c"]
+            args:
+            - |
+              set -eu
+              pg_dumpall -h postgres.postgres.svc -U "$POSTGRES_USER" | gzip > /dumps/postgres-all.sql.gz.tmp
+              mv /dumps/postgres-all.sql.gz.tmp /dumps/postgres-all.sql.gz
+              ls -l /dumps
+            env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: POSTGRES_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: POSTGRES_PASSWORD
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+            volumeMounts:
+            - name: dumps
+              mountPath: /dumps
+          volumes:
+          - name: dumps
+            persistentVolumeClaim:
+              claimName: backup-dumps

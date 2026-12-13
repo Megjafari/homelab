@@ -1,0 +1,38 @@
+#!/bin/bash
+# Nightly restic backup to Backblaze B2. Installed by Ansible (roles/backup).
+# Run by restic-backup.timer; run it by hand with: sudo systemctl start restic-backup
+set -euo pipefail
+
+set -a
+# shellcheck disable=SC1091
+. /etc/restic/env
+set +a
+B2_ACCOUNT_KEY="$(cat /etc/restic/b2-application-key)"
+export B2_ACCOUNT_KEY
+
+# Heartbeat to the Uptime Kuma push monitor, if one is set up. A missing
+# heartbeat makes Kuma alert, so a backup that silently stops running is noticed.
+push() {
+    [ -n "${PUSH_URL:-}" ] || return 0
+    curl -fsS -m 10 -G "$PUSH_URL" --data-urlencode "status=$1" --data-urlencode "msg=$2" >/dev/null || true
+}
+trap 'push down "restic-backup failed at line $LINENO"' ERR
+
+# First run: create the repository.
+if ! restic cat config >/dev/null 2>&1; then
+    echo "No repository at $RESTIC_REPOSITORY yet, initialising it."
+    restic init
+fi
+
+restic backup --tag nightly --one-file-system \
+    --files-from /etc/restic/paths --exclude-file /etc/restic/excludes
+
+restic forget --tag nightly --prune \
+    --keep-daily "$KEEP_DAILY" --keep-weekly "$KEEP_WEEKLY" --keep-monthly "$KEEP_MONTHLY"
+
+# Sundays: read back a tenth of the data to catch damage in the repository.
+if [ "$(date +%u)" = 7 ]; then
+    restic check --read-data-subset=10%
+fi
+
+push up "OK"
