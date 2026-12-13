@@ -10,8 +10,10 @@ set +a
 B2_ACCOUNT_KEY="$(cat /etc/restic/b2-application-key)"
 export B2_ACCOUNT_KEY
 
-# Heartbeat to the Uptime Kuma push monitor, if one is set up. A missing
-# heartbeat makes Kuma alert, so a backup that silently stops running is noticed.
+# Heartbeat to the Uptime Kuma push monitor, if /etc/restic/push-url exists.
+# A missing heartbeat makes Kuma alert, so a backup that silently stops running
+# is noticed.
+PUSH_URL="$(cat /etc/restic/push-url 2>/dev/null || true)"
 push() {
     [ -n "${PUSH_URL:-}" ] || return 0
     curl -fsS -m 10 -G "$PUSH_URL" --data-urlencode "status=$1" --data-urlencode "msg=$2" >/dev/null || true

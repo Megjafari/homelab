@@ -28,5 +28,6 @@ backup_keep_monthly: 6
 # After the dump CronJobs at 02:30.
 backup_schedule: "*-*-* 03:30:00 Europe/Stockholm"
 
-# Uptime Kuma push monitor. Empty means no heartbeat is sent.
-backup_push_url: ""
+# The Uptime Kuma push URL is read from /etc/restic/push-url on the host if
+# that file exists. It is not kept in Git: anyone with it can report a backup
+# as successful.
