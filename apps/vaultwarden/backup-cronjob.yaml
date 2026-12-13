@@ -1,0 +1,74 @@
+# Nightly consistent copy of the Vaultwarden SQLite database, made with the
+# SQLite backup API while Vaultwarden runs. A plain file copy of a live SQLite
+# database can be torn. The restic backup on tank saves this copy along with
+# the rest of the data directory (rsa_key.pem, attachments). See docs/backup.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-dumps
+  namespace: vaultwarden
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vaultwarden-dump
+  namespace: vaultwarden
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Europe/Stockholm
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          # Run on the same node as Vaultwarden. The database is in WAL mode,
+          # and its shared-memory file is only coherent within one NFS client.
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+              - labelSelector:
+                  matchLabels:
+                    app: vaultwarden
+                topologyKey: kubernetes.io/hostname
+          containers:
+          - name: dump
+            image: keinos/sqlite3:latest@sha256:d43a113cf47d312885130512fdee0cea29bb47b80fe499c43ac4f9279d685018
+            # The data directory is owned by root.
+            securityContext:
+              runAsUser: 0
+            command: ["/bin/sh", "-c"]
+            args:
+            - |
+              set -eu
+              sqlite3 /data/db.sqlite3 ".backup /dumps/db.sqlite3.tmp"
+              test "$(sqlite3 /dumps/db.sqlite3.tmp 'PRAGMA integrity_check;')" = ok
+              mv /dumps/db.sqlite3.tmp /dumps/db.sqlite3
+              ls -l /dumps
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: dumps
+              mountPath: /dumps
+          volumes:
+          - name: data
+            persistentVolumeClaim:
+              claimName: vaultwarden-pvc
+          - name: dumps
+            persistentVolumeClaim:
+              claimName: backup-dumps

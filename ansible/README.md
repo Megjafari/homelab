@@ -33,7 +33,8 @@ ansible/
     ├── k8s_node_prereqs/  # Kubernetes host prerequisites
     ├── nvidia_gpu/        # NVIDIA driver and DKMS configuration
     ├── realtek_firmware/  # NIC firmware for the Realtek RTL8168 in tank
-    └── crash_diagnostics/ # Evidence for unexplained shutdowns and network loss
+    ├── crash_diagnostics/ # Evidence for unexplained shutdowns and network loss
+    └── backup/            # Nightly restic backup of tank's app data to Backblaze B2
 ```
 
 ## Inventory
@@ -46,6 +47,7 @@ The inventory separates nodes by their role in the homelab:
 | `workers`       | `tank`        | Kubernetes worker nodes             |
 | `gpu_nodes`     | `tank`        | Nodes with a GPU used by Kubernetes |
 | `realtek_nic`   | `tank`        | Nodes whose Realtek NIC needs firmware |
+| `backup_hosts`  | `tank`        | Runs the nightly restic backup to B2 |
 
 `tank` belongs to both `workers` and `gpu_nodes`, so the NVIDIA role only targets the node that actually has a GPU.
 

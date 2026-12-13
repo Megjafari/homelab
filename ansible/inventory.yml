@@ -14,6 +14,11 @@ gpu_nodes:
   hosts:
     tank:
 
+# Hosts that run the nightly restic backup to B2 (the NFS data lives on tank).
+backup_hosts:
+  hosts:
+    tank:
+
 # Nodes with a Realtek RTL8168 NIC that needs firmware-realtek.
 realtek_nic:
   hosts:

@@ -1,0 +1,90 @@
+---
+# Nightly restic backup of tank's app data to Backblaze B2.
+# The B2 application key is placed on the host by hand (see docs/backup.md);
+# the restic password is generated on the host. Neither is ever in Git.
+
+- name: Install restic
+  ansible.builtin.apt:
+    name: restic
+    state: present
+  tags: [backup]
+
+- name: Ensure /etc/restic exists and only root can read it
+  ansible.builtin.file:
+    path: /etc/restic
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  tags: [backup]
+
+- name: Check that the B2 application key is in place
+  ansible.builtin.stat:
+    path: /etc/restic/b2-application-key
+  register: backup_b2_key
+  tags: [backup]
+
+- name: Stop if the B2 application key is missing
+  ansible.builtin.assert:
+    that: backup_b2_key.stat.exists
+    fail_msg: >-
+      /etc/restic/b2-application-key is missing on {{ inventory_hostname }}.
+      Put the B2 application key there (mode 0600, owner root) first; see docs/backup.md.
+  tags: [backup]
+
+- name: Generate the restic repository password once
+  ansible.builtin.shell: |
+    set -o pipefail
+    umask 077
+    head -c 32 /dev/urandom | base64 > /etc/restic/password
+  args:
+    creates: /etc/restic/password
+    executable: /bin/bash
+  tags: [backup]
+
+- name: Install restic settings, paths and excludes
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/etc/restic/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - { src: restic.env.j2, dest: env }
+    - { src: paths.j2, dest: paths }
+    - { src: excludes.j2, dest: excludes }
+  tags: [backup]
+
+- name: Install the restic-backup script
+  ansible.builtin.copy:
+    src: restic-backup
+    dest: /usr/local/sbin/restic-backup
+    owner: root
+    group: root
+    mode: "0750"
+  tags: [backup]
+
+- name: Install restic-backup systemd units
+  ansible.builtin.template:
+    src: "restic-backup.{{ item }}.j2"
+    dest: "/etc/systemd/system/restic-backup.{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - service
+    - timer
+  notify: Reload systemd
+  tags: [backup]
+
+- name: Apply systemd changes before enabling the timer
+  ansible.builtin.meta: flush_handlers
+  tags: [backup]
+
+- name: Enable and start the restic-backup timer
+  ansible.builtin.systemd:
+    name: restic-backup.timer
+    enabled: true
+    state: started
+  when: not ansible_check_mode  # the unit file does not exist yet in a dry run
+  tags: [backup]

@@ -1,0 +1,32 @@
+---
+# Nightly restic backup of the app data on tank to Backblaze B2.
+# See docs/backup.md for what is covered and how to restore.
+
+backup_restic_repository: "b2:meg-homelab-backup:tank"
+
+# The key ID is not secret. The application key is: it lives only in
+# /etc/restic/b2-application-key on the host, never in Git.
+backup_b2_key_id: "003b03adfe2c0170000000001"
+
+backup_paths:
+  - /mnt/storage/k8s-data
+  - /mnt/storage/misc
+
+# Data that can be downloaded again, or that is saved as a dump instead.
+backup_excludes:
+  - /mnt/storage/k8s-data/media-media-library-pvc-*  # media, can be downloaded again
+  - /mnt/storage/k8s-data/ollama-*                   # models, can be downloaded again
+  - /mnt/storage/k8s-data/observability-prometheus-pvc-*  # metrics history
+  - /mnt/storage/k8s-data/postgres-postgres-pvc-*    # saved by the postgres-dump CronJob
+  - /mnt/storage/k8s-data/nextcloud-nextcloud-postgres-pvc-*  # saved by nextcloud-postgres-dump
+  - /mnt/storage/k8s-data/archived-*                 # PVCs of deleted apps
+
+backup_keep_daily: 7
+backup_keep_weekly: 4
+backup_keep_monthly: 6
+
+# After the dump CronJobs at 02:30.
+backup_schedule: "*-*-* 03:30:00 Europe/Stockholm"
+
+# Uptime Kuma push monitor. Empty means no heartbeat is sent.
+backup_push_url: ""

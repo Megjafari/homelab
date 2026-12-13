@@ -165,7 +165,7 @@ The repository is meant to be enough to rebuild from. In short:
 3. Restore the Sealed Secrets key ([`docs/backup.md`](./docs/backup.md)).
 4. `kubectl apply -f argocd/root.yaml`, and Argo CD recreates every Application.
 
-Application data is a separate concern and is not covered yet (see [Known gaps](#known-gaps)).
+Application data is restored from the nightly restic backup ([`docs/backup.md`](./docs/backup.md#application-data)).
 
 ## Lessons from running it
 
@@ -183,7 +183,7 @@ More detail goes into the [blog](https://blog.meghdadjafari.dev).
 
 Stated plainly, because a portfolio should not pretend:
 
-- Only the Sealed Secrets key has a backup procedure. Application data on NFS has no off-host backup yet.
+- Application data is backed up nightly to Backblaze B2, but restores have not been tested yet.
 - No NetworkPolicies (the CNI is Flannel), so pods can reach each other freely.
 - Most workloads still run with their image's default user (often root); only Grafana and Prometheus have a hardened `securityContext`.
 - Services are exposed as `NodePort`; there is no ingress controller yet.
