@@ -47,6 +47,10 @@ spec:
               key: ADMIN_TOKEN
         - name: SIGNUPS_ALLOWED
           value: "false"
+        # Served over HTTPS by `tailscale serve` on nuke, which proxies to the
+        # NodePort below. The web vault refuses to run without HTTPS.
+        - name: DOMAIN
+          value: "https://nuke.tail2b8601.ts.net"
         ports:
         - containerPort: 80
         volumeMounts:
@@ -69,3 +73,5 @@ spec:
   ports:
   - port: 80
     targetPort: 80
+    # Fixed, because `tailscale serve` on nuke proxies to this port.
+    nodePort: 31919
