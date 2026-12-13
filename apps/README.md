@@ -102,7 +102,7 @@ Stateful workloads such as Immich, Nextcloud and PostgreSQL use persistent stora
 
 ### Observability
 
-The observability namespace contains monitoring and availability-related workloads such as Grafana, Prometheus, node-exporter and Uptime Kuma.
+The observability namespace contains monitoring and availability-related workloads such as Grafana, Prometheus, node-exporter, kube-state-metrics and Uptime Kuma. Grafana's datasource and dashboards are provisioned from ConfigMaps in this directory, so edit them in Git rather than in the UI.
 
 ### Network Infrastructure
 
