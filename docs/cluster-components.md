@@ -10,6 +10,7 @@ running on 2026-11-01 and how each one is (re)installed.
 | kube-router (NetworkPolicy only) | `kube-system` | v2.12.1 (not installed yet) | `argocd/applications/kube-router.yaml` |
 | metrics-server | `kube-system` | v0.9.0 | `argocd/applications/metrics-server.yaml` |
 | NVIDIA device plugin | `kube-system` | v0.20.0 | `argocd/applications/nvidia-device-plugin.yaml` |
+| Kata Containers (tank only) | `kube-system` | 4.2.0 (not installed yet) | `argocd/applications/kata-containers.yaml` |
 | ArgoCD | `argocd` | v3.5.2 | install command below |
 | Sealed Secrets controller | `kube-system` | 0.39.1 | install command below |
 | Reloader | `default` | v1.4.14 (chart 2.2.9) | install command below, best guess |
@@ -42,6 +43,9 @@ What each one reproduces from the running cluster:
   the only flag that differs from the upstream arguments.
 - **NVIDIA device plugin**: the upstream static manifest at the tag. The
   running DaemonSet has no extra arguments.
+- **Kata Containers**: the upstream `kata-deploy` Helm chart, only the
+  `qemu-runtime-rs` shim, plus a RuntimeClass named `kata`. 4.2.0 is the last
+  release for containerd 1.7.
 
 ### Flannel: the DaemonSet selector was immutable
 

@@ -1,0 +1,50 @@
+# Kata Containers: pods with runtimeClassName "kata" run in their own small VM.
+# Anvil's sessions use it so Docker can run inside a session without being
+# root on the node. Installed on tank only, where the sessions run.
+#
+# 4.2.0 is the last release that supports containerd 1.7 (4.3 moved the
+# minimum to 2.2). Upgrade containerd on the nodes before upgrading this.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kata-containers
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/kata-containers/kata-deploy-charts
+    chart: kata-deploy
+    targetRevision: 4.2.0
+    helm:
+      releaseName: kata-deploy
+      valuesObject:
+        nodeSelector:
+          kubernetes.io/hostname: tank
+        # Only the default QEMU shim, plus a RuntimeClass named "kata" for it.
+        shims:
+          disableAll: true
+          qemu-runtime-rs:
+            enabled: true
+        runtimeClasses:
+          createDefault: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+# No automated sync: kata-deploy edits containerd's config on tank and restarts
+# containerd; running containers keep running. When the kata-deploy pod stops
+# (app deleted), it reverts containerd's config on tank.
+---
+# The chart is in an OCI registry; Argo CD needs it declared as one. Public,
+# so there are no credentials.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-kata-deploy-charts
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  type: helm
+  name: kata-deploy-charts
+  url: ghcr.io/kata-containers/kata-deploy-charts
+  enableOCI: "true"
