@@ -30,6 +30,10 @@ What each one reproduces from the running cluster:
 - **kube-router**: upstream `daemonset/kube-router-firewall-daemonset.yaml`
   at the tag, vendored in `apps/kube-router` with the image tag pinned. It runs
   next to Flannel and only enforces NetworkPolicy.
+  Deleting the app does not remove its iptables chains and ipsets
+  (`KUBE-ROUTER-*`, `KUBE-POD-FW-*`, `KUBE-NWPLCY-*`): pods stay blocked by
+  rules nothing updates. To remove it, run `kube-router --cleanup-config` on
+  every node (or reboot each node) after deleting the DaemonSet.
 - **metrics-server**: upstream `manifests/base` plus `--kubelet-insecure-tls`,
   the only flag that differs from the upstream arguments.
 - **NVIDIA device plugin**: the upstream static manifest at the tag. The

@@ -14,3 +14,5 @@ spec:
     namespace: kube-system
 # No automated sync: once kube-router runs, every NetworkPolicy in the cluster
 # is enforced. Check `kubectl get networkpolicy -A` before syncing.
+# Deleting this app leaves its iptables rules on the nodes; see
+# docs/cluster-components.md for the cleanup.
