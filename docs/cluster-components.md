@@ -7,9 +7,9 @@ running on 2026-11-01 and how each one is (re)installed.
 |---|---|---|---|
 | NFS subdir provisioner | `default` | chart 4.0.18 (app 4.0.2) | `argocd/applications/nfs-provisioner.yaml` |
 | Flannel | `kube-flannel` | v0.28.9 | `argocd/applications/flannel.yaml` |
-| Kata Containers (tank only) | `kube-system` | 4.2.0 (not installed yet) | `argocd/applications/kata-containers.yaml` |
 | metrics-server | `kube-system` | v0.9.0 | `argocd/applications/metrics-server.yaml` |
 | NVIDIA device plugin | `kube-system` | v0.20.0 | `argocd/applications/nvidia-device-plugin.yaml` |
+| Kata Containers (tank only) | `kube-system` | 4.2.0 (not installed yet) | `argocd/applications/kata-containers.yaml` |
 | ArgoCD | `argocd` | v3.5.2 | install command below |
 | Sealed Secrets controller | `kube-system` | 0.39.1 | install command below |
 | Reloader | `default` | v1.4.14 (chart 2.2.9) | install command below, best guess |
@@ -27,13 +27,13 @@ What each one reproduces from the running cluster:
   path `/mnt/storage/k8s-data`, default StorageClass `nfs-storage`.
 - **Flannel**: the upstream manifest at the tag. The running config is the
   default (`10.244.0.0/16`, vxlan), matching `--cluster-cidr`.
-- **Kata Containers**: the upstream `kata-deploy` Helm chart, only the
-  `qemu-runtime-rs` shim, plus a RuntimeClass named `kata`. 4.2.0 is the last
-  release for containerd 1.7.
 - **metrics-server**: upstream `manifests/base` plus `--kubelet-insecure-tls`,
   the only flag that differs from the upstream arguments.
 - **NVIDIA device plugin**: the upstream static manifest at the tag. The
   running DaemonSet has no extra arguments.
+- **Kata Containers**: the upstream `kata-deploy` Helm chart, only the
+  `qemu-runtime-rs` shim, plus a RuntimeClass named `kata`. 4.2.0 is the last
+  release for containerd 1.7.
 
 ### Flannel: the DaemonSet selector was immutable
 
