@@ -1,0 +1,12 @@
+# kube-router in firewall-only mode, next to Flannel: it enforces NetworkPolicy
+# and does nothing else (no routing, no service proxy, no CNI config).
+# kube-router-firewall-daemonset.yaml is upstream's
+# daemonset/kube-router-firewall-daemonset.yaml at v2.12.1, unchanged. It has
+# no image tag, so the tag is pinned here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - kube-router-firewall-daemonset.yaml
+images:
+  - name: docker.io/cloudnativelabs/kube-router
+    newTag: v2.12.1

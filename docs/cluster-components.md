@@ -7,6 +7,7 @@ running on 2026-11-01 and how each one is (re)installed.
 |---|---|---|---|
 | NFS subdir provisioner | `default` | chart 4.0.18 (app 4.0.2) | `argocd/applications/nfs-provisioner.yaml` |
 | Flannel | `kube-flannel` | v0.28.9 | `argocd/applications/flannel.yaml` |
+| kube-router (NetworkPolicy only) | `kube-system` | v2.12.1 | `argocd/applications/kube-router.yaml` |
 | metrics-server | `kube-system` | v0.9.0 | `argocd/applications/metrics-server.yaml` |
 | NVIDIA device plugin | `kube-system` | v0.20.0 | `argocd/applications/nvidia-device-plugin.yaml` |
 | ArgoCD | `argocd` | v3.5.2 | install command below |
@@ -26,6 +27,9 @@ What each one reproduces from the running cluster:
   path `/mnt/storage/k8s-data`, default StorageClass `nfs-storage`.
 - **Flannel**: the upstream manifest at the tag. The running config is the
   default (`10.244.0.0/16`, vxlan), matching `--cluster-cidr`.
+- **kube-router**: upstream `daemonset/kube-router-firewall-daemonset.yaml`
+  at the tag, vendored in `apps/kube-router` with the image tag pinned. It runs
+  next to Flannel and only enforces NetworkPolicy.
 - **metrics-server**: upstream `manifests/base` plus `--kubelet-insecure-tls`,
   the only flag that differs from the upstream arguments.
 - **NVIDIA device plugin**: the upstream static manifest at the tag. The

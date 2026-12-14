@@ -36,7 +36,7 @@ Application, and editing one updates it.
 
 ## Not in Git yet
 
-The NFS provisioner, Flannel, metrics-server and the NVIDIA device plugin are
+The NFS provisioner, Flannel, kube-router, metrics-server and the NVIDIA device plugin are
 Applications here, without automated sync. ArgoCD itself, Sealed Secrets and
 Reloader were installed by hand; see
 [`docs/cluster-components.md`](../docs/cluster-components.md).
