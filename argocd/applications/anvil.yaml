@@ -1,7 +1,11 @@
-# Anvil: the manifests come from the Anvil repo (deploy/kubernetes/tailscale,
+# Anvil: the manifests come from the Anvil repo (deploy/kubernetes/tailscale-kata,
 # which creates the namespaces anvil and anvil-sessions). Its Secrets are in
 # the separate app anvil-secrets. Needs the Tailscale operator for its
 # Ingresses, and kube-router so its NetworkPolicies are enforced.
+#
+# tailscale-kata gives every session its own Docker, with the session pod in a
+# Kata VM (kata-containers app, tank only), so sessions can build and run
+# containers without touching the node.
 #
 # One source only, so Argo CD Image Updater can manage it: it rolls api,
 # runner and web out whenever CI pushes a new :main image (see
@@ -18,7 +22,7 @@ spec:
   source:
     repoURL: https://github.com/Megjafari/anvil.git
     targetRevision: main
-    path: deploy/kubernetes/tailscale
+    path: deploy/kubernetes/tailscale-kata
   destination:
     server: https://kubernetes.default.svc
     namespace: anvil
