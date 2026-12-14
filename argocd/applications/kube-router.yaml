@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-router
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Megjafari/homelab.git
+    targetRevision: HEAD
+    path: apps/kube-router
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+# No automated sync: once kube-router runs, every NetworkPolicy in the cluster
+# is enforced. Check `kubectl get networkpolicy -A` before syncing.
+# Deleting this app leaves its iptables rules on the nodes; see
+# docs/cluster-components.md for the cleanup.

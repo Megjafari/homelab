@@ -40,3 +40,5 @@ The NFS provisioner, Flannel, metrics-server and the NVIDIA device plugin are
 Applications here, without automated sync. ArgoCD itself, Sealed Secrets and
 Reloader were installed by hand; see
 [`docs/cluster-components.md`](../docs/cluster-components.md).
+kube-router is the exception: its manifests are in
+[`apps/kube-router`](../apps/kube-router).
