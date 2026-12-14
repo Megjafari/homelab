@@ -1,7 +1,13 @@
 # Anvil: the manifests come from the Anvil repo (deploy/kubernetes/tailscale,
-# which creates the namespaces anvil and anvil-sessions); the two Secrets it
-# needs are SealedSecrets in apps/anvil. Needs the Tailscale operator for its
+# which creates the namespaces anvil and anvil-sessions). Its Secrets are in
+# the separate app anvil-secrets. Needs the Tailscale operator for its
 # Ingresses, and kube-router so its NetworkPolicies are enforced.
+#
+# One source only, so Argo CD Image Updater can manage it: it rolls api,
+# runner and web out whenever CI pushes a new :main image (see
+# anvil-image-updater.yaml). It writes the image digests into this
+# Application in the cluster, not into Git, so a sync of root resets them to
+# :main until the updater's next run.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -9,13 +15,10 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  sources:
-    - repoURL: https://github.com/Megjafari/anvil.git
-      targetRevision: main
-      path: deploy/kubernetes/tailscale
-    - repoURL: https://github.com/Megjafari/homelab.git
-      targetRevision: HEAD
-      path: apps/anvil
+  source:
+    repoURL: https://github.com/Megjafari/anvil.git
+    targetRevision: main
+    path: deploy/kubernetes/tailscale
   destination:
     server: https://kubernetes.default.svc
     namespace: anvil

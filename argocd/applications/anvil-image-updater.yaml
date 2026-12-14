@@ -1,0 +1,32 @@
+# Follows the :main tags of Anvil's images by digest. When CI pushes a new
+# image, the updater sets the new digest on the anvil Application and Argo CD
+# rolls the Deployment out. The session image (anvil-agent) is set in the
+# runner's config, not in these manifests, so it is not covered.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: anvil
+  namespace: argocd
+  annotations:
+    # The CRD comes from the argocd-image-updater app; until it exists, root
+    # skips this resource instead of failing its sync.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  # The images are built for amd64 and arm64; the nodes are amd64.
+  commonUpdateSettings:
+    platforms: [linux/amd64]
+  applicationRefs:
+    - namePattern: anvil
+      images:
+        - alias: api
+          imageName: ghcr.io/megjafari/anvil-api:main
+          commonUpdateSettings:
+            updateStrategy: digest
+        - alias: runner
+          imageName: ghcr.io/megjafari/anvil-runner:main
+          commonUpdateSettings:
+            updateStrategy: digest
+        - alias: web
+          imageName: ghcr.io/megjafari/anvil-web:main
+          commonUpdateSettings:
+            updateStrategy: digest

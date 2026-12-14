@@ -12,6 +12,7 @@ running on 2026-11-01 and how each one is (re)installed.
 | NVIDIA device plugin | `kube-system` | v0.20.0 | `argocd/applications/nvidia-device-plugin.yaml` |
 | Kata Containers (tank only) | `kube-system` | 4.2.0 (installed 2026-12-14) | `argocd/applications/kata-containers.yaml` |
 | Tailscale operator | `tailscale` | chart 1.106.5 | `argocd/applications/tailscale-operator.yaml` |
+| Argo CD Image Updater | `argocd` | v1.5.1 | `argocd/applications/argocd-image-updater.yaml` |
 | ArgoCD | `argocd` | v3.5.2 | install command below |
 | Sealed Secrets controller | `kube-system` | 0.39.1 | install command below |
 | Reloader | `default` | v1.4.14 (chart 2.2.9) | install command below, best guess |
