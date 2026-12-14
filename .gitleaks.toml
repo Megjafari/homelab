@@ -5,4 +5,4 @@ useDefault = true
 
 [allowlist]
 description = "SealedSecrets hold values encrypted with the cluster's public key; they are safe to commit"
-paths = ['''(^|/)[^/]*sealed-secret\.yaml$''']
+paths = ['''(^|/)[^/]*sealed-secret(-[a-z0-9-]+)?\.yaml$''']

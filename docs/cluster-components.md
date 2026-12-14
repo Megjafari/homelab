@@ -7,10 +7,11 @@ running on 2026-11-01 and how each one is (re)installed.
 |---|---|---|---|
 | NFS subdir provisioner | `default` | chart 4.0.18 (app 4.0.2) | `argocd/applications/nfs-provisioner.yaml` |
 | Flannel | `kube-flannel` | v0.28.9 | `argocd/applications/flannel.yaml` |
-| kube-router (NetworkPolicy only) | `kube-system` | v2.12.1 (not installed yet) | `argocd/applications/kube-router.yaml` |
+| kube-router (NetworkPolicy only) | `kube-system` | v2.12.1 (installed 2026-12-14) | `argocd/applications/kube-router.yaml` |
 | metrics-server | `kube-system` | v0.9.0 | `argocd/applications/metrics-server.yaml` |
 | NVIDIA device plugin | `kube-system` | v0.20.0 | `argocd/applications/nvidia-device-plugin.yaml` |
-| Kata Containers (tank only) | `kube-system` | 4.2.0 (not installed yet) | `argocd/applications/kata-containers.yaml` |
+| Kata Containers (tank only) | `kube-system` | 4.2.0 (installed 2026-12-14) | `argocd/applications/kata-containers.yaml` |
+| Tailscale operator | `tailscale` | chart 1.106.5 | `argocd/applications/tailscale-operator.yaml` |
 | ArgoCD | `argocd` | v3.5.2 | install command below |
 | Sealed Secrets controller | `kube-system` | 0.39.1 | install command below |
 | Reloader | `default` | v1.4.14 (chart 2.2.9) | install command below, best guess |

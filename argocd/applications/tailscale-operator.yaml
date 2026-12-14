@@ -1,0 +1,29 @@
+# Tailscale Kubernetes operator: publishes Ingresses with ingressClassName
+# "tailscale" in the tailnet (Anvil uses it). Its OAuth client is the
+# SealedSecret "operator-oauth" in apps/tailscale; the chart reads that Secret
+# when no oauth values are set.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tailscale-operator
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://pkgs.tailscale.com/helmcharts
+      chart: tailscale-operator
+      targetRevision: 1.106.5
+      helm:
+        releaseName: tailscale-operator
+    - repoURL: https://github.com/Megjafari/homelab.git
+      targetRevision: HEAD
+      path: apps/tailscale
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tailscale
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
