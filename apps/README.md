@@ -57,6 +57,8 @@ Manifests are intentionally kept relatively flat within each namespace rather th
 
 This keeps related resources close together and makes the ownership of each manifest immediately apparent.
 
+The exception is `kube-router/`: cluster networking (NetworkPolicy enforcement) deployed into `kube-system`, with cluster-wide read permissions. It lives here so CI validates it like everything else.
+
 For example, the `media/` namespace contains the components that collectively provide the media stack, even though they are deployed as separate Kubernetes workloads.
 
 Shared infrastructure is kept separate where appropriate. For example, `postgres/` is independent from `immich/` because the database is infrastructure that can potentially serve workloads beyond a single application.
@@ -74,7 +76,8 @@ apps/
 ├── vaultwarden/         # Password manager
 ├── nextcloud/           # File sync and collaboration
 ├── homeassistant/       # Home automation
-└── homelable/            # Network topology visualization
+├── homelable/            # Network topology visualization
+└── kube-router/         # NetworkPolicy enforcement (kube-system)
 ```
 
 The exact contents of each namespace vary, but commonly include:

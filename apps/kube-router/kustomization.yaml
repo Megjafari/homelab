@@ -7,6 +7,26 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - kube-router-firewall-daemonset.yaml
+# shortcut: two settings patched instead of editing the upstream file; drop a
+# patch if upstream changes the same field.
+patches:
+  - target:
+      kind: DaemonSet
+      name: kube-router
+    patch: |-
+      # The tag is pinned, so a node that boots before DNS or the internet is
+      # up can start kube-router from the image it already has.
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      # Upstream restarts after ~9s without an answer (1s timeout); a busy node
+      # (Immich ML, Ollama) should not cause restart loops.
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe/periodSeconds
+        value: 10
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
+        value: 5
 images:
   - name: docker.io/cloudnativelabs/kube-router
     newTag: v2.12.1
