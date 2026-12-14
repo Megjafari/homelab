@@ -32,8 +32,12 @@ What each one reproduces from the running cluster:
   next to Flannel and only enforces NetworkPolicy.
   Deleting the app does not remove its iptables chains and ipsets
   (`KUBE-ROUTER-*`, `KUBE-POD-FW-*`, `KUBE-NWPLCY-*`): pods stay blocked by
-  rules nothing updates. To remove it, run `kube-router --cleanup-config` on
-  every node (or reboot each node) after deleting the DaemonSet.
+  rules nothing updates. To remove it, delete the DaemonSet and then reboot
+  each node: the nodes do not persist iptables rules, so a reboot clears them.
+  Without a reboot, run the cleanup from the image on each node (the binary is
+  not installed on the host):
+  `sudo ctr -n k8s.io run --rm --privileged --net-host docker.io/cloudnativelabs/kube-router:v2.12.1 kr-cleanup /usr/local/bin/kube-router --cleanup-config`
+  (`sudo ctr -n k8s.io image pull` it first if the node no longer has it).
 - **metrics-server**: upstream `manifests/base` plus `--kubelet-insecure-tls`,
   the only flag that differs from the upstream arguments.
 - **NVIDIA device plugin**: the upstream static manifest at the tag. The
