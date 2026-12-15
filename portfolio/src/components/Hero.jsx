@@ -42,8 +42,8 @@ export default function Hero() {
             <a href={LINKEDIN} aria-label="LinkedIn"><LinkedinIcon /><span className="lbl">LinkedIn</span></a>
             <a href={`mailto:${EMAIL}`} aria-label="Email"><MailIcon /><span className="lbl">Email</span></a>
           </div>
-          <p className="hero-sub"><span className="dot" /><span>{STATUS}</span></p>
-          <p className="hero-note"><span className="dot" /><span>{STATUS}</span></p>
+          <p className="hero-sub"><span>{STATUS}</span></p>
+          <p className="hero-note"><span>{STATUS}</span></p>
           <span className="cue" aria-hidden="true">Scroll<i /></span>
         </div>
       </div>

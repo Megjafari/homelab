@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { ABOUT, BLOG, EMAIL, GITHUB, HOMELAB, LINKEDIN, POSTS, PROJECTS, REPO, SKILLS } from "../data.js";
 import CvMenu from "./CvMenu.jsx";
+
+// The CV is hidden for now. Set to true to show the CV button in the footer again.
+const SHOW_CV = false;
 import Rows from "./Rows.jsx";
 import TextReveal from "./TextReveal.jsx";
 import { CheckIcon, CopyIcon } from "./Icons.jsx";
@@ -120,11 +123,11 @@ export function Footer() {
           <CheckIcon />
         </button>
       </div>
-      <p className="foot-status rv" style={{ "--i": 2 }}>Internship from 1 Feb 2027 · Gothenburg &amp; remote</p>
+      <p className="foot-status rv" style={{ "--i": 2 }}>Fullstack &amp; DevOps · Gothenburg</p>
       <ul className="foot-links rv" style={{ "--i": 3 }}>
         <li><a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub <span className="arrow">↗︎</span></a></li>
         <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn <span className="arrow">↗︎</span></a></li>
-        <li><CvMenu /></li>
+        {SHOW_CV && <li><CvMenu /></li>}
       </ul>
       <div className="foot-end">
         <span>© 2026 Meghdad Jafari</span>

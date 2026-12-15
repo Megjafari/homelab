@@ -55,7 +55,7 @@ export function createZoom({ track, sticky, canvas, glow, extras }) {
   let current = 0;
   let raf = 0;
   let settle = 0;
-  let ink = "#f1e8dd";
+  let ink = "#e5ebf3";
 
   const dprFull = () => Math.min(window.devicePixelRatio || 1, 2);
   const dprMove = () => Math.min(dprFull(), 1.25); // lighter canvas while it moves, sharp when it stops

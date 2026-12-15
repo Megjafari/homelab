@@ -1,8 +1,8 @@
 import { reduced } from "./index.js";
 
 /*
-  Hero light: a fragment shader that draws soft, warped bands of light on black, with a
-  little color fringing on the edges. It is rendered at half resolution and paused while
+  Hero light: a fragment shader that draws soft, warped bands of light on black, seen through
+  fluted glass: vertical ribs that bend the light and split its colors at the edges. It is rendered at half resolution and paused while
   the hero is off screen. Without WebGL the plain dark gradient behind it is shown.
 */
 
@@ -21,10 +21,20 @@ float band(vec2 p, float off) {
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / R;
+  // Fluted glass: vertical ribs, each bending the light behind it a little and splitting the colors apart.
+  float ribs = R.x / 34.0;
+  float f = fract(uv.x * ribs);
+  float lens = (f - 0.5) * (f - 0.5) * 4.0 - 0.33;
   vec2 p = (uv - 0.5) * vec2(R.x / R.y, 1.0) * 4.6;
-  float r = band(p, 0.07), g = band(p, 0.0), b = band(p, -0.09);
-  vec3 col = vec3(r * 1.05, g * 0.96, b * 1.12);
-  col = mix(col, col * vec3(0.38, 0.62, 1.0), 0.4);
+  vec2 shift = vec2(lens * 0.42, 0.0);
+  float r = band(p + shift * 1.18, 0.11), g = band(p + shift, 0.0), b = band(p + shift * 0.82, -0.13);
+  // Deep blue light: red and green stay well below blue, so it stays navy to blue and never turns green or orange.
+  vec3 col = vec3(min(r, b) * 0.32, min(g, b) * 0.5, b * 0.95);
+  col = mix(col, col * vec3(0.3, 0.5, 1.0), 0.5);
+  // A bright edge on one side of each rib and a soft shade on the other, scaled by the light behind it.
+  float lum = dot(col, vec3(0.33));
+  col += (smoothstep(0.9, 1.0, f) * 0.55 + 0.03) * (0.25 + lum) * vec3(0.95, 0.97, 1.0) * 0.35;
+  col *= 1.0 - smoothstep(0.0, 0.12, 0.12 - f) * 0.35;
   float d = length((uv - vec2(0.5, 0.5)) * vec2(1.25, 1.0));
   col *= mix(0.30, 1.0, smoothstep(0.08, 0.85, d));  // keep the middle calm for the name
   col = pow(col, vec3(1.08));
