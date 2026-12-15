@@ -55,7 +55,7 @@ export default function Nav({ state }) {
         </nav>
         <div className="menu-foot">
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <span>Internship from 1 Feb 2027 · Gothenburg &amp; remote</span>
+          <span>Fullstack &amp; DevOps · Gothenburg</span>
         </div>
       </div>
     </>

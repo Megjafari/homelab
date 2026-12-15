@@ -3,7 +3,7 @@ export const GITHUB = "https://github.com/Megjafari";
 export const LINKEDIN = "https://linkedin.com/in/meghdad-jafari";
 export const REPO = "https://github.com/Megjafari/homelab";
 export const BLOG = "https://blog.meghdadjafari.dev";
-export const STATUS = "Available · Gothenburg & remote";
+export const STATUS = "Fullstack & DevOps · Gothenburg";
 
 // CV files live in public/. The first one is listed first in the dropdown.
 export const CV_FILES = [
@@ -94,9 +94,7 @@ export const ABOUT = {
   small: "Outside of code I run my homelab, play with networking and go to the gym. I love working in a team, as a developer among developers.",
   facts: [
     { label: "Studying", value: "Backend development with a cloud specialization, since 2025" },
-    { label: "Now", value: "My first internship (LIA)" },
-    { label: "Next", value: "Internship 1 Feb – 7 May 2027" },
-    { label: "Looking for", value: "A developer or DevOps role after my internship, open to platform and cloud work" },
+    { label: "Now", value: "Internship (LIA) as a fullstack developer" },
   ],
 };
 
