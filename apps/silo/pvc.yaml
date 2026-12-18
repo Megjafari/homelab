@@ -1,0 +1,24 @@
+# Silo's own data: settings, artwork, plugins and its nightly database backups.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-config-pvc
+  namespace: media
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-postgres-pvc
+  namespace: media
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 10Gi
