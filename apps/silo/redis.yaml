@@ -1,0 +1,72 @@
+# Silo's cache and job queue. Nothing in it has to survive a restart.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo-redis
+  namespace: media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: silo-redis
+  template:
+    metadata:
+      labels:
+        app: silo-redis
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tank
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+      containers:
+      - name: redis
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        command: ["sh", "-c", "exec redis-server --requirepass \"$REDIS_PASSWORD\" --save '' --appendonly no"]
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: silo
+              key: REDIS_PASSWORD
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+        readinessProbe:
+          tcpSocket:
+            port: 6379
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 6379
+          periodSeconds: 20
+          failureThreshold: 6
+        ports:
+        - containerPort: 6379
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: silo-redis
+  namespace: media
+spec:
+  selector:
+    app: silo-redis
+  ports:
+  - port: 6379
+    targetPort: 6379

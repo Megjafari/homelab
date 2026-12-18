@@ -1,0 +1,163 @@
+# Silo, run the way its docs describe for a container without root: the silo
+# binary as the command, its data in /config/silo, and its own PostgreSQL and
+# Redis. Silo is pre-release, so it reads the library Jellyfin uses but never
+# writes to it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo
+  namespace: media
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: silo
+  template:
+    metadata:
+      labels:
+        app: silo
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tank
+      # Silo lets running streams finish when it stops.
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+      - name: silo
+        image: ghcr.io/silo-server/silo-server:build-3540@sha256:eb1827318bf035fd2ec3ea6f453a65afffd1c19f9794ac85f9e7a77f6c8e4e41
+        # The image's own entrypoint needs root and starts a bundled PostgreSQL
+        # and Redis; the binary alone uses the ones below.
+        command: ["silo"]
+        env:
+        - name: MODE
+          value: integrated
+        - name: PORT
+          value: "8080"
+        # The Jellyfin-compatible API, for Jellyfin apps on the TV.
+        - name: JF_PORT
+          value: "8096"
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: silo
+              key: SECRET_KEY
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: silo
+              key: POSTGRES_PASSWORD
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: silo
+              key: REDIS_PASSWORD
+        - name: DATABASE_URL
+          value: postgres://silo:$(POSTGRES_PASSWORD)@silo-postgres:5432/silo?sslmode=disable
+        - name: REDIS_URL
+          value: redis://:$(REDIS_PASSWORD)@silo-redis:6379
+        - name: SILO_PUBLIC_URL
+          value: http://192.168.1.9:30880
+        - name: SILO_JELLYFIN_PUBLIC_URL
+          value: http://192.168.1.9:30896
+        - name: TZ
+          value: Europe/Stockholm
+        # Shares the RTX 3060 with Jellyfin the way Ollama does: Jellyfin holds
+        # the one GPU the device plugin hands out. "video" brings the NVENC and
+        # NVDEC libraries; pick NVIDIA under playback settings in Silo.
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: all
+        - name: NVIDIA_DRIVER_CAPABILITIES
+          value: compute,video,utility
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 3Gi
+        # Silo backs up and migrates its database before it listens.
+        startupProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 120
+        readinessProbe:
+          httpGet:
+            path: /api/v1/ready
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 5
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 5
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: jellyfin
+          containerPort: 8096
+        volumeMounts:
+        - name: config
+          mountPath: /config/silo
+        - name: media
+          mountPath: /media
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: transcode
+          mountPath: /tmp/silo-transcode
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: silo-config-pvc
+      # The same library Jellyfin uses, at the same path, so libraries point at
+      # the same folders in both.
+      - name: media
+        persistentVolumeClaim:
+          claimName: media-library-pvc
+          readOnly: true
+      - name: tmp
+        emptyDir:
+          sizeLimit: 10Gi
+      # On disk, not in memory: tank has 16 GB for everything.
+      - name: transcode
+        emptyDir:
+          sizeLimit: 20Gi
+---
+# Reached on tank's address in the home network, like Jellyfin, so the TV can
+# use it: http://192.168.1.9:30880 for Silo's own web app, and
+# http://192.168.1.9:30896 as a server in the Jellyfin apps.
+apiVersion: v1
+kind: Service
+metadata:
+  name: silo
+  namespace: media
+spec:
+  type: NodePort
+  selector:
+    app: silo
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    nodePort: 30880
+  - name: jellyfin
+    port: 8096
+    targetPort: 8096
+    nodePort: 30896

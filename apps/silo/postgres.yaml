@@ -1,0 +1,83 @@
+# Silo's database. Silo needs PostgreSQL with pgvector, and backs it up with
+# its own pg_dump 18 before it migrates, so it stays on 18.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo-postgres
+  namespace: media
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: silo-postgres
+  template:
+    metadata:
+      labels:
+        app: silo-postgres
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tank
+      containers:
+      - name: postgres
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        args: ["-c", "shared_preload_libraries=pg_stat_statements"]
+        env:
+        - name: POSTGRES_USER
+          value: silo
+        - name: POSTGRES_DB
+          value: silo
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: silo
+              key: POSTGRES_PASSWORD
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        startupProbe:
+          exec:
+            command: ["pg_isready", "-U", "silo"]
+          periodSeconds: 10
+          failureThreshold: 30
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "silo"]
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          tcpSocket:
+            port: 5432
+          periodSeconds: 20
+          failureThreshold: 6
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql
+        - name: shm
+          mountPath: /dev/shm
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: silo-postgres-pvc
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: silo-postgres
+  namespace: media
+spec:
+  selector:
+    app: silo-postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
