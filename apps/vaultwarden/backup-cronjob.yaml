@@ -42,7 +42,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
           containers:
           - name: dump
-            image: keinos/sqlite3:latest@sha256:d43a113cf47d312885130512fdee0cea29bb47b80fe499c43ac4f9279d685018
+            image: keinos/sqlite3:latest@sha256:0138718854c2b65d4134b2f835e9feede6245f72064efbc86a0dc702f7850329
             # The data directory is owned by root.
             securityContext:
               runAsUser: 0
