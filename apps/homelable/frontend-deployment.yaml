@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: ghcr.io/pouzor/homelable-frontend:latest@sha256:301325dc8fbd6337b159f68a1a0e4f18dd527ee39d155447b8b472a56691aff2
+        image: ghcr.io/pouzor/homelable-frontend:latest@sha256:f93a05b4abde60e1c104214ba39ead1c550175d6599c004cb1ee6b480fa5b775
         resources:
           requests:
             cpu: 10m
