@@ -8,7 +8,7 @@ COPY blog blog
 COPY content content
 RUN cd blog && npm run build
 
-FROM nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 COPY blog/nginx.conf /etc/nginx/conf.d/default.conf
 COPY blog/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/blog/dist /usr/share/nginx/html
