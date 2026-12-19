@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/flannel-io/flannel.git
-    targetRevision: v0.28.9
+    targetRevision: v0.29.0
     path: Documentation
     directory:
       include: kube-flannel.yml
