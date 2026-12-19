@@ -18,7 +18,7 @@ spec:
       serviceAccountName: kube-router
       containers:
       - name: kube-router
-        image: docker.io/cloudnativelabs/kube-router
+        image: docker.io/cloudnativelabs/kube-router@sha256:42e2ba1d1b112c472d7762086967a03c8cb64491ca5fcaa84611d6599d3bd23b
         args:
           - "--run-router=false"
           - "--run-firewall=true"

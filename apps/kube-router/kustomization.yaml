@@ -29,4 +29,4 @@ patches:
         value: 5
 images:
   - name: docker.io/cloudnativelabs/kube-router
-    newTag: v2.12.1
+    newTag: v2.12.1@sha256:42e2ba1d1b112c472d7762086967a03c8cb64491ca5fcaa84611d6599d3bd23b
