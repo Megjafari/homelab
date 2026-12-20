@@ -14,7 +14,7 @@ spec:
   source:
     repoURL: ghcr.io/kata-containers/kata-deploy-charts
     chart: kata-deploy
-    targetRevision: 4.2.0
+    targetRevision: 4.5.0
     helm:
       releaseName: kata-deploy
       valuesObject:
