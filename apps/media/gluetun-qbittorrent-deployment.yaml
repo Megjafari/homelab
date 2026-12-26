@@ -59,7 +59,7 @@ spec:
         ports:
         - containerPort: 8080
       - name: qbittorrent
-        image: lscr.io/linuxserver/qbittorrent:latest@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
+        image: lscr.io/linuxserver/qbittorrent:latest@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af
         resources:
           requests:
             cpu: 100m
