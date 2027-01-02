@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: backend
-        image: ghcr.io/pouzor/homelable-backend:latest@sha256:a1e0cf0c138dcf3d5d07036079fa33fef5b6d37d55410f7dce9a367ea3e5f431
+        image: ghcr.io/pouzor/homelable-backend:latest@sha256:29b3dc196e60d9dc9fb2c4284437ded2228f643dea65a0937281e973e60df443
         resources:
           requests:
             cpu: 50m
